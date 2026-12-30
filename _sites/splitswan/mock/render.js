@@ -8,7 +8,7 @@ const { chromium } = require(process.argv[2]);
 const exe = process.argv[3];
 const MOCK = __dirname;
 const IMG = path.join(__dirname, '..', 'img');
-const PAGES = (process.argv[4] || 'menu,connection,host-check,environment').split(',');
+const PAGES = (process.argv[4] || 'menu,connection,host-check,environment,diag-split,diag-arch,diag-external').split(',');
 
 (async () => {
   const browser = await chromium.launch({ executablePath: exe });

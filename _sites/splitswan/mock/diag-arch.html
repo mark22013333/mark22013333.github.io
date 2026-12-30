@@ -1,0 +1,27 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>SplitSwan 架構圖</title>
+<!-- 依 CLAUDE.md「架構」段、Sources/ConfigStore.swift、install-root.sh -->
+<link rel="stylesheet" href="mac.css">
+<link rel="stylesheet" href="diag.css">
+<div id="shot"><div class="d">
+  <div class="zone">
+    <div class="zt">一般使用者權限</div>
+    <div class="side">
+      <div class="node app"><b>SplitSwan.app</b><small>狀態列選單與主視窗：連線、輪替、重連、通知、診斷</small></div>
+      <div class="node file"><b>設定檔</b><small>company.env<br>swanctl.conf、secrets.conf（600）</small></div>
+    </div>
+  </div>
+  <div class="arrow">sudo -n：sudoers 只放行這一支程式，只接受固定幾種參數</div>
+  <div class="zone">
+    <div class="zt">root 權限</div>
+    <div class="node root"><b>splitswan-helper</b><small>搭配 company-backend（連線、狀態、紀錄）與 route-helper（分流、路由）</small></div>
+    <div class="arrow">swanctl 經 vici 下指令</div>
+    <div class="side">
+      <div class="node root"><b>charon（strongSwan）</b><small>Homebrew 安裝的 IKEv2 daemon</small></div>
+      <div class="node file"><b>charon.log</b><small>App 監看這個檔，有變化就更新狀態</small></div>
+    </div>
+  </div>
+  <div class="arrow both">IKEv2／ESP</div>
+  <div class="node net"><b>FortiGate → 公司內網</b></div>
+</div></div>

@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Split tunnel 流量示意</title>
+<link rel="stylesheet" href="mac.css">
+<link rel="stylesheet" href="diag.css">
+<div id="shot"><div class="d">
+  <div class="node app"><b>你的 Mac</b><small>macOS 依目的位址決定走哪一條路</small></div>
+  <div class="cols two">
+    <div class="lane">
+      <div class="arrow">公司網段</div>
+      <div class="node app"><b>utun（VPN 通道）</b><small>IKEv2／IPsec 加密</small></div>
+      <div class="arrow">經網際網路</div>
+      <div class="node root"><b>FortiGate 閘道</b><small>最多三台，自動輪替</small></div>
+      <div class="arrow"></div>
+      <div class="node net"><b>公司內網</b><small>內部網站、資料庫、主機</small></div>
+    </div>
+    <div class="lane">
+      <div class="arrow">其他所有目的地</div>
+      <div class="node"><b>原本的網路介面</b><small>Wi-Fi 或有線，例如 en0</small></div>
+      <div class="arrow">直接連出去</div>
+      <div class="node net"><b>網際網路</b><small>Teams、Google Meet、一般上網</small></div>
+    </div>
+  </div>
+</div></div>
