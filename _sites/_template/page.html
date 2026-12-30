@@ -313,7 +313,16 @@ footer p{margin:18px 0 0}
         <h2>{{ s.title|raw }}</h2>
 {% if s.intro %}        <p>{{ s.intro|raw }}</p>
 {% endif %}      </div>
-      <ul class="cards">
+{% if s.diagram %}      <style>.diagram{max-width:820px;margin:0 auto 24px}.diagram img{display:block;width:100%;height:auto}</style>
+      <figure class="diagram">
+        <div class="term">
+          <div class="bar"><i></i><i></i><i></i><span>{{ s.diagram.bar }}</span></div>
+          <a href="{{ s.diagram.src }}"><img src="{{ s.diagram.src }}" width="{{ s.diagram.width }}" height="{{ s.diagram.height }}" loading="lazy"
+               alt="{{ s.diagram.alt }}"></a>
+        </div>
+{% if s.diagram.caption %}        <figcaption class="cap">{{ s.diagram.caption|raw }}</figcaption>
+{% endif %}      </figure>
+{% endif %}      <ul class="cards">
 {% for c in s.cards %}        <li><b class="ct">{{ c.title|raw }}</b>{{ c.body|raw }}</li>
 {% endfor %}      </ul>
     </div>

@@ -197,10 +197,10 @@ footer p{margin:18px 0 0}
     </a>
     <div class="topnav">
       <a class="opt" href="#features">功能</a>
-      <a class="opt" href="#compare">與 FortiClient</a>
+      <a class="opt" href="#compare">分流原理</a>
       <a class="opt" href="#external-vpn">搭配其他 VPN</a>
+      <a href="#architecture">架構</a>
       <a class="opt" href="#company">公司設定檔</a>
-      <a class="opt" href="#plugins">外掛</a>
       <a href="#install">安裝</a>
       <a class="opt" href="#windows">Windows 版</a>
       <a class="opt" href="#security">安全</a>
@@ -216,7 +216,7 @@ footer p{margin:18px 0 0}
         <p class="eyebrow"><b>狀態列 App</b> · macOS 14+ · Apple Silicon · Swift · Windows 版 beta</p>
         <h1>SplitSwan<span class="cur" aria-hidden="true"></span></h1>
         <p class="tagline">macOS 狀態列的 FortiGate IPsec VPN 工具：strongSwan 前端，支援 split tunnel、多閘道輪替與自動重連。</p>
-        <p class="lede">用開源的 strongSwan 連 <b>FortiGate IPsec VPN</b>（IKEv2、PSK＋EAP 帳密、Mode Config），可以用來取代 FortiClient。只有指定網段走 VPN，Teams、Google Meet、一般上網都走原本的網路；三台閘道自動輪替，睡眠喚醒、切換網路、通道失聯後自動接回。</p>
+        <p class="lede">用開源的 strongSwan 連 <b>FortiGate IPsec VPN</b>，可以取代 FortiClient。只有公司網段走 VPN，其他流量走原本的網路；斷線後自動接回。</p>
         <div class="actions">
           <a class="btn primary" href="https://github.com/mark22013333/SplitSwan/releases/latest">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
@@ -233,9 +233,9 @@ footer p{margin:18px 0 0}
         <div class="term">
           <div class="bar"><i></i><i></i><i></i><span>SplitSwan — 狀態列選單</span><em class="mock">介面示意（依原始碼重繪）</em></div>
           <img src="img/menu.png" width="1128" height="932"
-               alt="狀態列選單（未連線）：連線（自動輪替）、連線 VPN1／VPN2／VPN3 各附最近狀態、停止連線、VPN 自動分流（狀態、開始、停止、設定）、開啟視窗、查看連線紀錄、外掛、結束">
+               alt="狀態列選單（未連線）：連線（自動輪替）、連線 VPN1／VPN2／VPN3 各附最近狀態、停止連線、VPN 自動分流、開啟視窗、查看連線紀錄、結束">
         </div>
-        <figcaption class="cap">點狀態列圖示可以直接連線、斷線，或指定連 VPN1／VPN2／VPN3。每台閘道後面會顯示最近狀態，例如「上次 3.2 秒連上」「最近 3 次失敗」。</figcaption>
+        <figcaption class="cap">點狀態列圖示就能連線、斷線，或指定連哪一台閘道。</figcaption>
       </figure>
     </div>
   </header>
@@ -246,71 +246,64 @@ footer p{margin:18px 0 0}
     <div class="wrap">
       <div class="sec-head">
         <p class="kicker">// 功能</p>
-        <h2>狀態列一鍵連線，主視窗五個分頁</h2>
-        <p>主視窗有「連線」「自動分流」「設定」「環境檢查」「關於」五個分頁（1.9.20 起每頁頂端有狀態卡，內容用卡片分組，錯誤訊息附上下一步）。「設定」頁左側是分類欄：「寫入 VPN 設定」（連線、通道網段、設定檔）與「即時生效」（外觀、外掛、一般）分開，有未儲存修改的分類旁會顯示小藍點。關掉視窗 App 會繼續在狀態列執行；要完全結束，從狀態列選「結束 SplitSwan」。</p>
+        <h2>狀態列一鍵連線</h2>
+        <p>主視窗分「連線」「自動分流」「設定」「環境檢查」「關於」五個分頁。關掉視窗後 App 繼續在狀態列執行。</p>
       </div>
 
       <article class="feat">
         <div class="txt">
-          <h3><span class="n">01 · 連線與自動輪替</span>先試最近連得上、連得快的那台</h3>
-          <p>按「連線（自動輪替）」依過去的連線紀錄排序：10 分鐘內失敗過的閘道排最後，上次成功的排第一，其餘依成功率與連線速度。連不上就換下一台。</p>
+          <h3><span class="n">01 · 連線與自動輪替</span>先試最近連得上的那台</h3>
+          <p>按「連線（自動輪替）」，App 依過去的紀錄決定先試哪台閘道，連不上就換下一台。</p>
           <ul>
-            <li><b>自動重連</b>：睡眠喚醒、切換網路、通道失聯後自動接回；按「斷線」後就不會再自動連線</li>
-            <li><b>斷線通知</b>：非預期中斷超過 30 秒時發 macOS 通知，恢復時再通知一次；手動斷線、睡眠喚醒後 30 秒內自動接回的情況不會通知</li>
-            <li>連不上時「連線」頁直接寫出原因，例如「帳號、密碼或預先共用金鑰（PSK）錯誤」「閘道沒有回應或連不到」</li>
-            <li>下方「連線紀錄」可展開，顯示 strongSwan 的協商過程與 App 的動作，可拷貝給管理者</li>
+            <li><b>自動重連</b>：睡眠喚醒、換網路或通道失聯後接回；按「斷線」後不再自動連線</li>
+            <li><b>斷線通知</b>：非預期中斷超過 30 秒時通知，恢復時再通知一次</li>
+            <li>連不上時「連線」頁寫出原因，下方可展開連線紀錄</li>
           </ul>
         </div>
         <div class="term">
           <div class="bar"><i></i><i></i><i></i><span>SplitSwan — 連線</span><em class="mock">介面示意（依原始碼重繪）</em></div>
           <img src="img/connection.png" width="1288" height="1290" loading="lazy"
-               alt="連線頁頂端狀態卡：綠色盾牌、已連線：VPN2 與「已連線」徽章、虛擬 IP 與已連線時間、斷線按鈕；下方「其他功能」卡片列出環境檢查與自動分流狀態，連線紀錄只看 App 動作，列出 VPN1 連線失敗後改連 VPN2 成功">
+               alt="連線頁：狀態卡顯示已連線 VPN2、虛擬 IP 與已連線時間、斷線按鈕；下方是其他功能與連線紀錄">
         </div>
       </article>
 
       <article class="feat flip">
         <div class="txt">
           <h3><span class="n">02 · 某台主機連不上</span>輸入網址，檢查並加入網段</h3>
-          <p>多半是那台主機不在通道網段裡，流量沒有走 VPN。在「設定」頁左側選「通道網段」，面板下方「某台公司主機連不上？」輸入主機網域、IP、<code>主機:連接埠</code>或整段網址，按「檢查並加入」。</p>
+          <p>通常是那台主機不在通道網段裡。到「設定」頁的「通道網段」，在「某台公司主機連不上？」輸入網域、IP 或整段網址。</p>
           <ul>
-            <li>用系統 DNS 查出 IPv4，不在通道網段內的直接以 <code>IP/32</code> 加入並儲存；已連線時接著斷線重連（目前連線會中斷幾秒）</li>
-            <li>重連後檢查每個 IP 的路由是否走 <code>utun</code>，有填連接埠會一併測試 TCP 能否連線</li>
-            <li>加入的是公網 IP 時以橘色警告提醒（可能是 DNS 沒走公司端）</li>
-            <li>只想看看、不想改設定時按「只檢查」；走 VPN 了還是不通，按「複製結果」傳給管理者</li>
+            <li>按「檢查並加入」：查出 IP，不在網段內的以 <code>IP/32</code> 加入；已連線時會重新連線</li>
+            <li>按「只檢查」：只看路由與連接埠，不改設定</li>
+            <li>仍然不通時按「複製結果」傳給管理者</li>
           </ul>
         </div>
         <div class="term">
           <div class="bar"><i></i><i></i><i></i><span>SplitSwan — 設定 › 通道網段</span><em class="mock">介面示意（依原始碼重繪）</em></div>
           <img src="img/host-check.png" width="1288" height="1708" loading="lazy"
-               alt="設定頁左側分類欄（寫入 VPN 設定：連線、通道網段、設定檔；即時生效：外觀、外掛、一般）與右側通道網段面板：輸入 intranet.example.com:8443 後已加入 10.30.1.25/32，路由走 utun4、連接埠 8443 可連線">
+               alt="設定頁的通道網段面板：輸入 intranet.example.com:8443 後已加入 10.30.1.25/32，路由走 utun4、連接埠可連線">
         </div>
       </article>
 
       <article class="feat">
         <div class="txt">
-          <h3><span class="n">03 · 環境檢查與診斷報告</span>照紅燈由上往下按「安裝」</h3>
-          <p>第一次打開時 App 會開在「環境檢查」分頁，缺的元件可以一鍵安裝：strongSwan 在背景執行 <code>brew install strongswan</code>（約 1 分鐘）；系統元件會跳出 macOS 管理員密碼視窗。</p>
+          <h3><span class="n">03 · 環境檢查與診斷報告</span>缺什麼就按「安裝」</h3>
+          <p>第一次打開會停在「環境檢查」分頁，由上往下把紅燈項目逐一安裝。</p>
           <ul>
-            <li>新版 App 更新了系統元件時，會顯示「需要更新」，按「更新」並輸入電腦密碼即可</li>
-            <li>「產生診斷報告」約數秒後在桌面產生 <code>SplitSwan-診斷-&lt;時間&gt;.txt</code>，不會中斷連線</li>
-            <li>報告不含密碼與 PSK，但含閘道位址與通道網段，只傳給管理者</li>
+            <li>strongSwan 由 App 呼叫 Homebrew 安裝；系統元件需要輸入一次管理員密碼</li>
+            <li>「產生診斷報告」在桌面產生文字檔，不含密碼與 PSK</li>
           </ul>
         </div>
         <div class="term">
           <div class="bar"><i></i><i></i><i></i><span>SplitSwan — 環境檢查</span><em class="mock">介面示意（依原始碼重繪）</em></div>
           <img src="img/environment.png" width="1288" height="1580" loading="lazy"
-               alt="環境檢查頁頂端狀態卡：有 4 項需要處理（2/6 通過）、下一步按「安裝」；檢查項目卡片中 strongSwan 已安裝，系統元件、免密碼執行權限、連線設定、預設共享金鑰與密碼為紅燈並附安裝或前往設定按鈕，FortiClient 未執行；下方是診斷報告卡片">
+               alt="環境檢查頁：狀態卡顯示有 4 項需要處理，檢查項目附安裝或前往設定按鈕，下方是診斷報告卡片">
         </div>
       </article>
 
       <article class="feat flip">
         <div class="txt">
-          <h3><span class="n">04 · 狀態列圖示</span>8 種樣式，四種狀態一眼分辨</h3>
-          <p>預設樣式：空心盾牌＝未連線、實心盾牌＝已連線、循環箭頭＝連線中、驚嘆號盾牌＝環境沒設好。「設定」頁的「狀態列圖示」有 8 種樣式可選，也可以設定已連線時顯示綠色。</p>
-          <ul>
-            <li>盾牌鎖、盾牌勾、鎖頭、鑰匙、網路、通道、節點、VPN 字樣</li>
-            <li>每組由左到右：未連線、已連線、連線中、異常</li>
-          </ul>
+          <h3><span class="n">04 · 狀態列圖示</span>四種狀態一眼分辨</h3>
+          <p>預設樣式中，空心盾牌是未連線、實心盾牌是已連線、循環箭頭是連線中、驚嘆號盾牌是環境沒設好。「設定」頁另有其他樣式可選。</p>
         </div>
         <div class="term">
           <div class="bar"><i></i><i></i><i></i><span>狀態列圖示樣式</span></div>
@@ -321,39 +314,77 @@ footer p{margin:18px 0 0}
     </div>
   </section>
 
-  <!-- 跟 FortiClient 有什麼不同 -->
+  <!-- Split tunnel -->
   <section id="compare" class="sec">
     <div class="wrap">
       <div class="sec-head">
-        <p class="kicker">// 跟 FortiClient 有什麼不同</p>
+        <p class="kicker">// Split tunnel</p>
         <h2>只有公司網段走 VPN</h2>
-        <p>視訊會議的改善是依架構推論：通話流量不再經過 VPN 與公司閘道。實際效果還要看各自的網路環境。</p>
+        <p>FortiClient 全通道會把上網和視訊會議都送進公司。SplitSwan 只把設定檔列出的網段送進 VPN。</p>
       </div>
+      <style>.diagram{max-width:820px;margin:0 auto 24px}.diagram img{display:block;width:100%;height:auto}</style>
+      <figure class="diagram">
+        <div class="term">
+          <div class="bar"><i></i><i></i><i></i><span>流量怎麼走</span></div>
+          <a href="img/diag-split.png"><img src="img/diag-split.png" width="1520" height="956" loading="lazy"
+               alt="Mac 依目的位址分成兩條路。公司網段經 utun 通道到 FortiGate 閘道再到公司內網；其他目的地經原本的網路介面直接到網際網路"></a>
+        </div>
+      </figure>
       <ul class="cards">
-        <li><b class="ct">哪些流量走 VPN</b>FortiClient 是全部（上網、視訊會議都繞去公司）；SplitSwan 只有公司設定檔列出的網段。</li>
-        <li><b class="ct">Teams／Google Meet</b>FortiClient 下視訊要先繞到公司再出去，延遲高、容易不穩；SplitSwan 直接走本機網路，不經過 VPN。</li>
-        <li><b class="ct">多台閘道</b>FortiClient 手動切換；SplitSwan 自動輪替。</li>
-        <li><b class="ct">為什麼要列出網段？</b>FortiClient 其實也不知道公司網段，而是把全部流量都送進 VPN，交給公司閘道轉出去。SplitSwan 只讓公司網段走 VPN，所以要列出網段。</li>
+        <li><b class="ct">視訊會議</b>Teams、Google Meet 走本機網路，不必先繞到公司。實際改善幅度依各自的網路環境而定。</li>
+        <li><b class="ct">多台閘道</b>最多三台，依過去的連線紀錄自動輪替，不用手動切換。</li>
+        <li><b class="ct">要列出網段</b>SplitSwan 需要知道哪些位址屬於公司。由管理者做一份加密設定檔，同事匯入即可。</li>
       </ul>
     </div>
   </section>
 
-  <!-- 搭配其他 VPN（1.9.2 起） -->
+  <!-- 自動分流 -->
   <section id="external-vpn" class="sec">
     <div class="wrap">
       <div class="sec-head">
-        <p class="kicker">// 搭配其他 VPN（1.9.2 起）</p>
-        <h2>外部 VPN、公司 VPN、一般上網與區網同時可用</h2>
-        <p>另一套 VPN 程式（例如客戶或機關要求的全通道 VPN）仍負責登入、驗證碼與中斷；SplitSwan 只調整 IPv4 路由，讓一般上網與區網留在原本的網路，再讓公司網段走 SplitSwan 的公司通道。目前僅支援 IPv4。後續版本修正了幾種常見的失敗情境，其中 1.9.8、1.9.20、1.9.24、1.9.26 需要到「環境檢查」更新系統元件才會生效。</p>
+        <p class="kicker">// 自動分流</p>
+        <h2>和另一套全通道 VPN 同時使用</h2>
+        <p>客戶或機關要求的全通道 VPN 仍用原本的程式登入。SplitSwan 調整 IPv4 路由，讓一般上網與區網留在原本的網路，公司網段走 SplitSwan 的通道。</p>
       </div>
+      <style>.diagram{max-width:820px;margin:0 auto 24px}.diagram img{display:block;width:100%;height:auto}</style>
+      <figure class="diagram">
+        <div class="term">
+          <div class="bar"><i></i><i></i><i></i><span>兩套 VPN 並用</span></div>
+          <a href="img/diag-external.png"><img src="img/diag-external.png" width="1520" height="662" loading="lazy"
+               alt="三條路並行。公司網段走 SplitSwan 通道到公司系統；另一套 VPN 原有的網段走它自己的通道到客戶或機關系統；一般上網與區網走原本的網路介面"></a>
+        </div>
+      </figure>
       <ul class="cards">
-        <li><b class="ct">先等待，再登入</b>外部 VPN 尚未連線時，在「自動分流」頁按「開始等待 VPN 並自動分流」記下正常的上網出口與 DNS，再用原本的程式登入外部 VPN。偵測到 VPN 後會顯示「等待設定穩定（n/3）」，連續 3 次檢查（約 4 到 6 秒）通道、路由與 DNS 都沒有變化才套用，避免 VPN 程式幾秒後才設定 DNS 而被誤判。</li>
-        <li><b class="ct">一般上網與區網</b>偵測到外部 VPN 的全通道後，只加入一般外網與本機網段的路由，並驗證完整覆蓋；本機網段的直連路由被外部 VPN 移除時會自動恢復。</li>
-        <li><b class="ct">再連公司 VPN</b>分流啟用後，從「連線」頁或狀態列連公司 VPN。有些 VPN 程式會刪除其他程式新增的路由，所以公司網段的路由由系統元件逐條建立並標記，連線期間持續驗證，消失就停止公司連線並保留外部分流。</li>
-        <li><b class="ct">停止與復原</b>中斷公司 VPN 時只結束通道，路由隨公司虛擬網卡一起移除，不會依目的地刪除其他程式的路由；停止分流或正常結束 App 會先停公司通道，再復原本次分流。</li>
-        <li><b class="ct">失敗時會自動再等一次</b>套用後若因 DNS 或路由改變而撤回，且已完整復原，會自動重新等待一次，訊息附上第一次失敗的原因；外部 VPN 通道中斷也一樣，第二次失敗才停止。失敗時顯示「失敗原因」卡片，列出偵測到的情況與可調整的步驟，並自動把當時的路由表、DNS、網卡存成現場紀錄（含「DNS 差異」段），可直接打開紀錄資料夾。</li>
-        <li><b class="ct">DNS 剛好是通道端點</b>原本上網的 DNS 若剛好是 VPN 通道的端點（例如公司網路的 1.1.1.1 恰好是 F5 通道位址），分流期間改用其他 DNS。若 DNS 只落在 VPN 推送的較寬網段內，會替它加一條 <code>/32</code> 經原本網卡送出；VPN 另外推送該位址的主機路由時仍會停止並顯示原因。</li>
-        <li><b class="ct">與 Tailscale、虛擬機並存</b>虛擬機或容器軟體（Docker、OrbStack 等）留下的限定介面路由不再影響分流規劃；「沿用 VPN DNS」模式下可與 Tailscale 同時使用，Tailscale 另外提供的 IPv6 DNS 也不會讓連公司 VPN 以「IPv4 位址格式不正確」中止。</li>
+        <li><b class="ct">先等待，再登入</b>在「自動分流」頁按「開始等待 VPN 並自動分流」，再用原程式連 VPN。畫面顯示「IPv4 與 DNS 自動分流已啟用」（沿用 VPN DNS 時是「IPv4 自動分流已啟用」）就完成了。</li>
+        <li><b class="ct">VPN 上的公網 IP 服務</b>私人網段與 VPN 推送的細部路由會保留。使用公網 IP 的內部服務，要填在「另外保留走 VPN 的 IPv4 網段」，否則會走原本的網路。</li>
+        <li><b class="ct">同時連公司 VPN</b>DNS 處理選「沿用 VPN DNS」，分流啟用後再從「連線」頁連線。網段衝突時會拒絕公司連線並保留分流。</li>
+        <li><b class="ct">停止與復原</b>用完按「停止並復原」（公司 VPN 連著時是「停止公司 VPN 並復原分流」），再中斷另一套 VPN。</li>
+        <li><b class="ct">限制</b>只支援 IPv4。VPN 接管 IPv6 或不允許改路由時，分流會停止並復原。通道或 DNS 改變時自動重試一次。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 架構 -->
+  <section id="architecture" class="sec">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="kicker">// 架構</p>
+        <h2>需要 root 的動作集中在輔助程式</h2>
+        <p>App 以一般使用者身分執行。連線、斷線與路由調整交給 root 擁有的輔助程式，IKEv2 由開源的 strongSwan 處理。</p>
+      </div>
+      <style>.diagram{max-width:820px;margin:0 auto 24px}.diagram img{display:block;width:100%;height:auto}</style>
+      <figure class="diagram">
+        <div class="term">
+          <div class="bar"><i></i><i></i><i></i><span>SplitSwan 架構</span></div>
+          <a href="img/diag-arch.png"><img src="img/diag-arch.png" width="1520" height="1208" loading="lazy"
+               alt="一般使用者權限的 SplitSwan.app 讀寫設定檔，經 sudo 呼叫 root 權限的 splitswan-helper；helper 用 swanctl 控制 charon，charon 以 IKEv2 連到 FortiGate；App 監看 charon.log 更新狀態"></a>
+        </div>
+        <figcaption class="cap">點圖可看原尺寸。</figcaption>
+      </figure>
+      <ul class="cards">
+        <li><b class="ct">紀錄有變化就更新</b>App 監看 <code>charon.log</code>，有變化時立即查詢連線狀態，另有低頻的定時查詢。紀錄保留 7 天，上限 50 MB。</li>
+        <li><b class="ct">輔助程式只接受固定參數</b><code>status</code>、<code>up</code>、<code>down</code>、<code>reload</code> 等，其他一律拒絕。一般使用者改不了這支程式。</li>
+        <li><b class="ct">VPN 參數</b>IKEv2 Mode Config；閘道用 PSK、使用者用 EAP 帳密。Phase 1 與 Phase 2 是 AES128 或 AES256 加 SHA256。Phase 1 用 DH 20，Phase 2 有無 PFS 都接受。</li>
       </ul>
     </div>
   </section>
@@ -363,43 +394,14 @@ footer p{margin:18px 0 0}
     <div class="wrap split">
       <div>
         <p class="kicker">// 公司設定檔（管理者）</p>
-        <h2>閘道與網段放在設定檔，原始碼不含任何公司位址</h2>
-        <p class="split-p">建議在自己已經設定好的 App 上，到「設定」頁按「<b>匯出加密設定檔…</b>」：內容是閘道、通道網段、預設共享金鑰（PSK），<b>不含</b>你個人的帳號密碼。匯出時自訂一組密碼（至少 8 個字元），檔案用 AES-256-GCM 加密，金鑰由密碼經 PBKDF2-SHA256（600,000 次）衍生；檔案被修改過就解不開。</p>
-        <p class="split-p"><b>把檔案與密碼分開傳送</b>（例：檔案用 email、密碼用 Teams 口頭告知）。同事按「匯入設定檔…」選取檔案、輸入密碼，App 會列出閘道與網段讓他確認，按「套用」才寫入。</p>
-        <p class="split-p">也可以用明文的 <code>company.env</code>：透過公司內部管道<b>私下</b>傳給同事，同事在「設定」頁按「匯入設定檔…」選取檔案，App 驗證格式後複製到 <code>~/.config/splitswan/company.env</code>（權限 600）。</p>
-        <p class="note"><b>加密只保密，不證明來源：</b>有人可以自己做一份 <code>.splitswan</code>，把閘道換成他的主機，再連同密碼騙你匯入，你的 VPN 帳號密碼就會送過去。所以匯入時 App 會列出閘道與網段要你確認；<b>只匯入管理者親自給的檔案</b>，並核對閘道位址。</p>
+        <h2>原始碼不含任何公司位址</h2>
+        <p class="split-p">在設定好的 App 到「設定」頁按「<b>匯出加密設定檔…</b>」。檔案含閘道、通道網段與 PSK，不含個人帳密。密碼至少 8 個字元，<b>請和檔案分開傳送</b>。</p>
+        <p class="split-p">也可以用明文的 <code>company.env</code> 私下傳給同事匯入。</p>
+        <p class="note"><b>加密只保密，不證明來源。</b>假的設定檔可以把閘道換成別人的主機，拿走你的帳號密碼。只匯入管理者親自給的檔案，並核對閘道位址。</p>
       </div>
       <pre class="code" tabindex="0" aria-label="company.env 範本（config/company.env.example）">SPLITSWAN_PRESET_NAME="我的公司"                              <span class="c"># 顯示在設定頁（選填）</span>
 SPLITSWAN_GATEWAYS="203.0.113.10,203.0.113.20,203.0.113.30"   <span class="c"># 最多 3 台，逗號分隔</span>
 SPLITSWAN_REMOTE_TS="10.0.0.0/24,198.51.100.5/32"             <span class="c"># 要走 VPN 的網段；單一主機寫 IP/32</span></pre>
-    </div>
-  </section>
-
-  <!-- 外掛 -->
-  <section id="plugins" class="sec">
-    <div class="wrap split">
-      <div>
-        <p class="kicker">// 外掛</p>
-        <h2>把與 VPN 無關的小工具放進狀態列選單</h2>
-        <p class="split-p">打卡提醒、會議倒數、CI 狀態這類腳本可以顯示在狀態列選單裡、必要時發通知。<b>預設關閉</b>，到「設定」頁的「外掛」區塊開啟；關閉時不建立任何計時器、不掃描資料夾，等於沒有這個功能。</p>
-        <p class="split-p">外掛放在 <code>~/.config/splitswan/plugins/</code>，檔名格式同 SwiftBar（<code>punch-reminder.1m.sh</code>），輸出格式是 SwiftBar 的子集，另外擴充 <code>notify=true</code> 發通知。每次限時 10 秒，逾時只會結束外掛本身，外掛另外啟動、而且忽略 SIGTERM 的子程序可能留在背景；最多 10 個外掛，輸出當成不受信任的資料處理。</p>
-        <p class="split-p"><b>1.9.4 起</b>，外掛可以提供原生設定視窗：分段頁籤與分組卡片、可展開的說明、狀態卡片，會登入外部網站的測試會標示「會登入」；「取消」在沒有修改時直接關閉，有未儲存修改時先確認。外掛也可以在子選單最上方放一張資訊卡片，顯示狀態、今天的時間軸、執行條件與近 10 天的圖表（可帶一鍵複製按鈕）；只顯示資訊、沒有動作的選單列不再看起來像按鈕。卡片資料有誤時會自動退回文字列。</p>
-        <p class="split-p"><b>設定視窗的後續功能</b>：每支外掛可各自錄製一組全域熱鍵，在任何 App 按下就開啟它的設定視窗（1.9.18，撞到系統或其他 App 的快捷鍵時會提示）；按鈕可由外掛指定 ⌘ 快捷鍵；視窗支援月曆編輯日期，單選或按住 Shift 選連續多天、指定上班或放假，也可設定每週重複，結束日期可選「指定日期」或「不限」（1.9.12～1.9.16，需外掛版本配合）；按「記住目前設定」後，之後某一項變空、開關被關掉或密碼從鑰匙圈消失，會在外掛標題加 ⚠︎、設定視窗頂端列出缺漏並發一則通知，同一組缺漏一天只通知一次（1.9.19，基準只記「有沒有設定」，不存任何值）。</p>
-        <p class="split-p"><b>外掛安裝包與診斷</b>：可以在「外掛」區塊選檔或拖曳 <code>.splitswan-plugin</code> 安裝／更新，也能匯出分享；新安裝預設停用，更新保留本機設定與授權。匯入或安裝失敗時顯示錯誤碼與「複製診斷資訊」，「診斷紀錄…」可匯出報告；記錄寫在 <code>~/Library/Logs/SplitSwan/</code>，寫入前遮蔽家目錄、帳密、權杖、Cookie 與網址路徑，不記錄外掛輸出與設定內容（1.9.7）。排程型外掛可宣告「鎖定時持續執行」，否則螢幕鎖定期間會暫停；切換開關放在設定視窗標題列右側，立即生效（1.9.10、1.9.11）。</p>
-        <p class="split-p"><b>與 VPN 連動</b>：外掛可取得 VPN 狀態，標題加 <code>events=vpn</code> 的外掛在連上或斷線時會立即多跑一次（1.9.21）。外掛動作可宣告 <code>requiresVPN</code>：只有你在設定視窗親手按下時，若公司 VPN 未連線會先自動連線（最多等 60 秒），連不上就不執行並顯示原因；排程、選單點擊與自動檢查都不會因此連線，外掛本身也不能經 sudo 或輔助程式連線（1.9.26）。選單列新增 <code>bg=</code> 底色可標出重要的列（1.9.23）；頂層最多 30 項、每個子選單最多 50 項、整個外掛最多 150 項。</p>
-        <p class="split-p">repo 附一個打卡提醒範例（<code>config/plugins/punch-reminder.1m.sh.example</code>）：可讀政府行政機關辦公日曆表判斷放假日，也可以用覆寫檔標記特休或加班。</p>
-        <p class="note"><b>外掛以你本人的身分執行。</b>它能讀到你的 VPN 帳號密碼與 PSK（<code>secrets.conf</code>）、能透過輔助程式連線或斷線，也能存取你帳號下的所有檔案。<b>只安裝你信任、而且看得懂內容的腳本</b>；不要把網路上下載的腳本直接放進外掛資料夾。</p>
-      </div>
-      <pre class="code" tabindex="0" aria-label="外掛輸出格式（SwiftBar 的子集）">標題 | settings=true card=… events=vpn  <span class="c"># 1.9.4 起 settings／card，1.9.21 起 events，皆選填</span>
----
-一般項目
-有顏色的項目 | color=red
-重要的列 | bg=orange                     <span class="c"># 1.9.23 起</span>
-開網頁 | href=https://example.com/punch
-有子選單
---子項目
----
-提醒 | notify=true notify_id=reminder-1 href=https://example.com/punch</pre>
     </div>
   </section>
 
@@ -409,29 +411,27 @@ SPLITSWAN_REMOTE_TS="10.0.0.0/24,198.51.100.5/32"             <span class="c"># 
       <div class="sec-head">
         <p class="kicker">// 安裝</p>
         <h2>下載 dmg，拖進「應用程式」</h2>
-        <p>先跟管理者拿兩樣東西：<b>加密設定檔</b>（<code>.splitswan</code>）與它的<b>匯入密碼</b>。另外準備好你自己的 VPN 帳號密碼，並安裝 <a href="https://brew.sh">Homebrew</a>。</p>
+        <p>先跟管理者拿<b>加密設定檔</b>（<code>.splitswan</code>）與<b>匯入密碼</b>，準備好你的 VPN 帳號密碼，並安裝 <a href="https://brew.sh">Homebrew</a>。</p>
       </div>
       <div class="install">
         <div>
-          <pre class="code" tabindex="0" aria-label="第一次打開被擋時"><span class="c"># App 沒有經過 Apple 公證（只有 ad-hoc 簽章），只有第一次會被擋。</span>
+          <pre class="code" tabindex="0" aria-label="第一次打開被擋時"><span class="c"># App 沒有經過 Apple 公證，只有第一次會被擋。</span>
 <span class="c"># 到「系統設定 → 隱私權與安全性」按「仍要打開」，或在終端機執行：</span>
 <span class="p">$ </span>xattr -dr com.apple.quarantine /Applications/SplitSwan.app</pre>
           <ul class="steps" style="margin-top:16px">
-            <li><b>下載：</b>到 Releases 下載 <code>SplitSwan-&lt;版本&gt;.dmg</code>（不要下載 <code>SplitSwan-Windows-…</code> 開頭的檔案），把 SplitSwan 拖進「應用程式」資料夾。之後的一鍵更新需要 App 放在這裡。</li>
-            <li><b>環境檢查：</b>App 會開在「環境檢查」分頁，照紅燈由上往下逐項按「安裝」。</li>
-            <li><b>匯入公司設定：</b>「設定」分頁按「匯入設定檔…」，選取 <code>.splitswan</code> 並輸入匯入密碼。閘道、網段與 PSK 會自動帶入，請核對閘道位址後再套用。</li>
+            <li><b>下載：</b>到 Releases 下載 <code>SplitSwan-&lt;版本&gt;.dmg</code>，把 SplitSwan 拖進「應用程式」。</li>
+            <li><b>環境檢查：</b>照紅燈由上往下逐項按「安裝」。</li>
+            <li><b>匯入公司設定：</b>「設定」分頁按「匯入設定檔…」，輸入匯入密碼，核對閘道後套用。</li>
             <li><b>填帳號密碼：</b>填入你自己的使用者名稱與密碼，按「儲存」。</li>
-            <li><b>連線：</b><b>先把 FortiClient 斷線</b>（兩個同時連會衝突），回「連線」分頁按「連線（自動輪替）」。狀態列圖示變成實心盾牌就是連上了。</li>
-            <li><b>建議順手做：</b>「設定」頁打開「登入時自動啟動」；第一次斷線超過 30 秒時會詢問是否允許通知，請按「允許」。</li>
+            <li><b>連線：</b><b>先把 FortiClient 斷線</b>，再到「連線」分頁按「連線（自動輪替）」。狀態列出現實心盾牌就是連上了。</li>
           </ul>
         </div>
         <div class="side">
           <h3>之後更新</h3>
           <ul>
-            <li><b>1.7.0 以後</b>：「關於」頁按「檢查更新」，有新版本時按「下載並安裝」。App 會下載、驗證發布者的數位簽章，再取代目前的 App 並重新開啟，VPN 連線不會中斷；簽章不符就不安裝。</li>
-            <li>勾選「每天自動檢查更新」（預設不勾選）會每天檢查一次，有新版本時顯示在狀態列選單，但不會自動安裝。</li>
-            <li><b>1.6.x 以前</b>：沒有一鍵更新，請手動下載安裝一次 1.7.0 以後的版本，設定會保留。</li>
-            <li>新版有更新系統元件時，「環境檢查」會顯示「需要更新」，按「更新」並輸入電腦密碼即可。</li>
+            <li>「關於」頁按「檢查更新」，再按「下載並安裝」。App 會驗證簽章後替換，VPN 不會斷線。</li>
+            <li>「環境檢查」顯示系統元件「需要更新」時，按「更新」並輸入電腦密碼。</li>
+            <li>1.6.x 以前沒有一鍵更新，請手動下載安裝一次，設定會保留。</li>
           </ul>
         </div>
       </div>
@@ -444,16 +444,12 @@ SPLITSWAN_REMOTE_TS="10.0.0.0/24,198.51.100.5/32"             <span class="c"># 
       <div class="sec-head">
         <p class="kicker">// Windows 版（beta）</p>
         <h2>托盤 App，透過 WSL2 裡的 strongSwan 連線</h2>
-        <p>Windows 版是通知區域（托盤）App，背後用 WSL2 裡的 Linux strongSwan 連公司的 FortiGate，再由 Windows 路由把公司網段導進去。介面套用 Mac 版的「頂端狀態卡＋卡片分組」設計。這是實驗版：連線引擎已在真機上測過可用，但托盤 App 的畫面還沒在 Windows 真機上完整驗證過。下載請到 Releases 找 <code>SplitSwan-Windows-x.y.z.zip</code>。</p>
+        <p>這是實驗版。連線引擎在真機上測過可用，托盤 App 的畫面還沒在 Windows 真機上完整驗證。下載請到 Releases 找 <code>SplitSwan-Windows-x.y.z.zip</code>。</p>
       </div>
       <ul class="cards">
-        <li><b class="ct">需求</b>x64 的 Windows 11，或 Windows 10 2004（組建 19041）以上；BIOS 已開啟虛擬化。ARM64 Windows 不支援。首次設定要能連到 GitHub（安裝 WSL）與 releases.ubuntu.com（下載 Ubuntu，約 370 MB）。必須用本身就是系統管理員的帳號登入，每次啟動都會跳 UAC 提權（要改路由與 DNS 規則）。</li>
-        <li><b class="ct">首次設定精靈</b>依序做系統檢查、安裝 WSL、下載並匯入 Ubuntu 24.04（約 370 MB，比對官方 SHA256）、安裝 strongSwan、VPN 設定、測試連線，不需要開終端機。</li>
-        <li><b class="ct">與 Mac 版共用設定檔</b>匯入同事從 Mac 版匯出的 <code>.splitswan</code>；閘道自動輪替的排序規則同 Mac 版。密碼與 PSK 用 Windows 帳號加密（DPAPI）。</li>
-        <li><b class="ct">和 Mac 版的差異</b>登入時自動啟動預設關閉（0.1.3 起可在設定視窗「外觀 → 捷徑」開啟，由工作排程器在登入 5 秒後啟動，不會跳 UAC）；不能匯出 <code>.splitswan</code>、不支援 IPv6；自動重連預設關閉。只支援 WSL 預設的 NAT 網路模式，內網網段不能跟 WSL 的 NAT 網段重疊。</li>
-        <li><b class="ct">診斷報告</b>托盤右鍵選單的「產生診斷報告…」把 WSL、路由、DNS、NRPT、防火牆、連線引擎與 App 記錄寫成文字檔；閘道、內網位址、虛擬 IP、帳號、密碼、PSK 都會自動遮蔽，可以直接傳給維護者（0.1.3 起）。</li>
-        <li><b class="ct">尚未在真機驗證</b>首次設定精靈（WSL 安裝、重開機續接、下載匯入、UAC）與桌面／開始選單捷徑還沒在 Windows 真機上實測。公司端點防護或 Hyper-V 防火牆可能擋 WSL 轉發，只能實測。</li>
-        <li><b class="ct">一鍵更新</b>下載後用 App 內建的公鑰驗證 Ed25519 簽章，並檢查內容與版本（防止被換成舊版），任一步失敗就還原；更新時 VPN 不會中斷。需要能寫入 exe 所在的資料夾，否則改用「前往下載」手動更新；0.1.1 以前的版本要先手動更新一次到 0.1.2。</li>
+        <li><b class="ct">需求</b>x64 的 Windows 11，或 Windows 10 2004（組建 19041）以上，BIOS 已開啟虛擬化。要用系統管理員帳號登入，每次啟動會跳 UAC。不支援 ARM64。</li>
+        <li><b class="ct">首次設定精靈</b>依序安裝 WSL、Ubuntu 24.04（約 370 MB）與 strongSwan，再設定 VPN，不需要開終端機。這段流程還沒在真機上實測。</li>
+        <li><b class="ct">和 Mac 版的差異</b>可匯入 Mac 版的 <code>.splitswan</code>，但不能匯出。不支援 IPv6，自動重連與登入時啟動預設關閉。</li>
       </ul>
     </div>
   </section>
@@ -463,19 +459,13 @@ SPLITSWAN_REMOTE_TS="10.0.0.0/24,198.51.100.5/32"             <span class="c"># 
     <div class="wrap">
       <div class="sec-head">
         <p class="kicker">// 安全</p>
-        <h2>權限、密碼與已知的安全界線</h2>
-        <p>App 本身不碰 root 權限，需要 root 的動作都集中在 root 擁有的輔助程式 <code>/usr/local/libexec/splitswan-helper</code>，它只接受 <code>status</code>、<code>up</code>、<code>down</code>、<code>reload</code> 等固定幾種參數，其他一律拒絕。</p>
+        <h2>密碼放在哪、有哪些限制</h2>
       </div>
       <ul class="cards">
-        <li><b class="ct">PSK 與密碼只存一個地方</b>存在 <code>/opt/homebrew/etc/swanctl/conf.d/secrets.conf</code>（權限 600）；公司位址只存在 <code>~/.config/splitswan/company.env</code>（權限 600），兩者都不在 repo 裡。</li>
-        <li><b class="ct">加密設定檔取決於匯出密碼</b>請用不容易猜到的密碼，並與檔案分開傳送。</li>
-        <li><b class="ct">加密只保密，不證明來源</b>惡意的 <code>.splitswan</code> 可能把閘道換成別人的主機。匯入時 App 會列出閘道與網段要你確認；只匯入管理者親自給的檔案，並核對閘道位址。</li>
-        <li><b class="ct">匯入內容一律嚴格驗證</b>閘道最多 3 台、只接受 IP／網域字元、網段逐筆檢查、拒絕 <code>/0</code> 與控制字元；<code>company.env</code> 由驗證後的值重新產生，值用單引號包住，被 shell <code>source</code> 時不會執行任何內容。</li>
-        <li><b class="ct">設定頁不顯示已存的密碼</b>欄位留空代表沿用原本的值。帳號、閘道、網段只接受固定字元；密碼與 PSK 會跳脫雙引號與反斜線。</li>
-        <li><b class="ct">診斷報告會遮蔽密碼與 PSK</b>先用規則把 secret、password、PSK、EAP 等欄位的值換成 <code>***</code>，再把 6 個字元以上的實際密碼與 PSK 精確取代。報告檔權限 600，但含閘道位址與通道網段，只傳給管理者。</li>
-        <li><b class="ct">charon log 本機其他帳號讀得到</b>等級固定為 1（基本控制訊息），不含金鑰；但 log 檔權限 644，本機其他帳號也能讀到連線過程與閘道位址。</li>
-        <li><b class="ct">免密碼 sudo 只放行輔助程式</b>輔助程式是 root 擁有，一般使用者改不了。外掛以使用者身分執行、絕不經過 sudo 或輔助程式。</li>
-        <li><b class="ct">已知限制：Homebrew 目錄可被一般使用者寫入</b>Homebrew 安裝的 <code>charon</code>、<code>swanctl</code> 放在一般使用者可寫入的 <code>/opt/homebrew</code> 底下，被替換的話仍然能透過輔助程式取得 root。<code>/opt/homebrew/etc/strongswan.d/</code> 同樣可由一般使用者寫入，有心人可以改掉 filelog 路徑，讓以 root 執行的 charon 寫入任意檔案。改用每次輸入密碼也有同樣的風險，差別只在於需要使用者當下在場輸入。</li>
+        <li><b class="ct">PSK 與密碼只存一個地方</b><code>/opt/homebrew/etc/swanctl/conf.d/secrets.conf</code>（權限 600）。設定頁不顯示已存的密碼。</li>
+        <li><b class="ct">診斷報告會遮蔽密碼與 PSK</b>報告仍含閘道位址與通道網段，只傳給管理者。</li>
+        <li><b class="ct">紀錄檔本機其他帳號讀得到</b>不含金鑰，但看得到連線過程與閘道位址。</li>
+        <li><b class="ct">已知限制</b><code>/opt/homebrew</code> 底下的檔案一般使用者可以改，其中包括以 root 執行的 <code>charon</code> 與它的設定。能改這些檔案的人可以取得 root 權限。</li>
       </ul>
     </div>
   </section>
@@ -485,12 +475,13 @@ SPLITSWAN_REMOTE_TS="10.0.0.0/24,198.51.100.5/32"             <span class="c"># 
     <div class="wrap">
       <div class="sec-head">
         <p class="kicker">// 已知問題</p>
-        <h2>使用前請先知道（完整 3 條）</h2>
+        <h2>使用前請先知道</h2>
       </div>
       <ul class="cards">
-        <li><b class="ct">全流量模式（0.0.0.0/0）下 DNS 失敗（未解決）</b>連線本身正常，但 macOS 系統解析失敗、外網會全斷。strongSwan 把 DNS 加到 Wi-Fi（<code>en0</code>）的設定裡，FortiClient 則是綁在自己的 VPN 介面上；綁在 <code>en0</code> 為什麼會失敗還沒查清楚。請不要把通道網段改成 <code>0.0.0.0/0</code>。</li>
-        <li><b class="ct">登入時自動啟動是否會跳視窗（待確認）</b>App 用 Apple Event 判斷是不是登入時啟動，這對 <code>SMAppService</code> 註冊的登入項目是否有效還沒實測。就算跳出來，關掉視窗即可。</li>
-        <li><b class="ct">路由沒走 VPN（已有自動處置，成因未查證）</b>strongSwan 長時間執行後，曾觀察到 charon 把遠端網段的路由裝到 <code>en0</code> 而不是 <code>utun</code>，公司主機全部連不上。輔助程式連上後會用 <code>route -n get</code> 檢查，任一網段沒走 <code>utun</code> 就斷線、重啟 strongSwan 再連同一台，只做一次（IPv6、位址範圍、<code>/0</code>，以及與本機網路直接相連網段重疊的會略過）。這個自動處置需要新版系統元件。</li>
+        <li><b class="ct">全通道（0.0.0.0/0）下 DNS 失敗</b>未解決。外網會全斷，不要把通道網段改成 <code>0.0.0.0/0</code>。</li>
+        <li><b class="ct">路由沒走 VPN</b>strongSwan 長時間執行後可能發生，成因未查證。系統元件連線時會檢查，發現後重啟 strongSwan 再連一次。</li>
+        <li><b class="ct">閒置的 TCP 連線被切斷</b>同時有其他 VPN 或網路過濾軟體時，keepalive 會略過 IPsec。1.9.27 起由系統元件在連線期間處理。</li>
+        <li><b class="ct">登入時自動啟動可能跳出視窗</b>尚未實測。關掉視窗即可。</li>
       </ul>
     </div>
   </section>
@@ -501,13 +492,15 @@ SPLITSWAN_REMOTE_TS="10.0.0.0/24,198.51.100.5/32"             <span class="c"># 
       <div>
         <p class="kicker">// 解除安裝</p>
         <h2>移除 App、輔助程式與設定</h2>
-        <p class="split-p">如果開過「登入時自動啟動」，先在設定頁關掉，或到「系統設定 → 一般 → 登入項目」移除。</p>
-        <p class="split-p">最後確認 <code>/opt/homebrew/etc/swanctl</code> 是否還在；裡面有密碼檔，不需要的話手動刪除。</p>
+        <p class="split-p">先在「設定」頁關掉「登入時自動啟動」，並停止自動分流、中斷 VPN。</p>
+        <p class="split-p"><code>/opt/homebrew/etc/swanctl</code> 裡有密碼檔，不需要的話手動刪除。</p>
       </div>
       <pre class="code" tabindex="0" aria-label="解除安裝指令"><span class="p">$ </span>sudo rm /etc/sudoers.d/splitswan /usr/local/libexec/splitswan-helper
-<span class="p">$ </span>rm -f /opt/homebrew/etc/strongswan.d/splitswan.conf
+<span class="p">$ </span>sudo rm /usr/local/libexec/splitswan-route-helper /usr/local/libexec/splitswan-company-backend
 <span class="p">$ </span>sudo rm -r /var/log/splitswan
-<span class="p">$ </span>rm -r /Applications/SplitSwan.app ~/.config/splitswan
+<span class="p">$ </span>sudo rm -rf /var/db/splitswan-necp
+<span class="p">$ </span>rm -f /opt/homebrew/etc/strongswan.d/splitswan.conf
+<span class="p">$ </span>rm -r /Applications/SplitSwan.app ~/.config/splitswan ~/Library/Logs/SplitSwan
 <span class="p">$ </span>brew uninstall strongswan</pre>
     </div>
   </section>

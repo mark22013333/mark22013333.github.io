@@ -291,7 +291,14 @@ def build_context(slug, c):
             "cards": s.get("cards") or [],
             "code": None,
             "image": None,
+            "diagram": None,
         }
+        if s.get("diagram"):
+            # 整寬圖（架構圖等），放在標題說明下方；點圖可開原尺寸
+            d = s["diagram"]
+            blk["diagram"] = _image(slug, _req(d, "image", where + ".diagram"), d.get("alt"), d.get("bar"), used,
+                                    where + ".diagram")
+            blk["diagram"]["caption"] = d.get("caption")
         if s.get("code"):
             blk["code"] = {"label": s["code"].get("label") or "",
                            "html": code_html(_req(s["code"], "text", where + ".code"), s["code"].get("highlight") or [])}

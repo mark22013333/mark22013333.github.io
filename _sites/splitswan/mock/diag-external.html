@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>自動分流流量示意</title>
+<link rel="stylesheet" href="mac.css">
+<link rel="stylesheet" href="diag.css">
+<div id="shot"><div class="d">
+  <div class="node app"><b>你的 Mac</b><small>同時連著另一套全通道 VPN 與公司 VPN</small></div>
+  <div class="cols three">
+    <div class="lane">
+      <div class="arrow">公司網段</div>
+      <div class="node app"><b>SplitSwan 通道</b><small>FortiGate</small></div>
+      <div class="arrow"></div>
+      <div class="node net"><b>公司系統</b></div>
+    </div>
+    <div class="lane">
+      <div class="arrow">VPN 原有的網段</div>
+      <div class="node root"><b>另一套 VPN 通道</b><small>登入與中斷仍用原程式</small></div>
+      <div class="arrow"></div>
+      <div class="node net"><b>客戶或機關系統</b></div>
+    </div>
+    <div class="lane">
+      <div class="arrow">一般上網與區網</div>
+      <div class="node"><b>原本的網路介面</b><small>自動分流加回的路由</small></div>
+      <div class="arrow"></div>
+      <div class="node net"><b>網際網路、印表機</b></div>
+    </div>
+  </div>
+</div></div>

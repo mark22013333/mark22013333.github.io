@@ -1,0 +1,23 @@
+/* 架構圖共用樣式（diag-*.html）。邏輯寬度 760px，縮到手機寬度仍讀得到。 */
+#shot { display: block; width: 760px; padding: 24px; background: #fff; }
+.d { display: flex; flex-direction: column; gap: 10px; font-size: 16px; line-height: 1.45; }
+.node { border: 1.5px solid #c9ced6; border-radius: 10px; padding: 10px 14px; background: #fff; text-align: center; }
+.node b { display: block; font-size: 17px; }
+.node small { display: block; font-size: 13.5px; color: var(--secondary); }
+.node.app { border-color: #3385fa; background: #eef5ff; }
+.node.root { border-color: #e8890c; background: #fff6e9; }
+.node.net { border-color: #28a745; background: #eef9f0; }
+.node.file { border-style: dashed; background: #f7f8fa; }
+.arrow { text-align: center; font-size: 13.5px; color: var(--secondary); }
+.arrow::before { content: "↓"; display: block; font-size: 22px; line-height: 1; color: #8a939d; }
+.arrow.both::before { content: "↕"; }
+.cols { display: grid; gap: 14px; align-items: stretch; }
+.cols.two { grid-template-columns: 1fr 1fr; }
+.cols.three { grid-template-columns: 1fr 1fr 1fr; }
+.lane { display: flex; flex-direction: column; gap: 10px; }
+.lane > .node:last-child { flex: none; }
+.zone { border: 1px dashed #b9c0c9; border-radius: 12px; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+.zone > .zt { font-size: 13px; font-weight: 700; color: var(--secondary); }
+.side { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 14px; align-items: center; }
+.side .node { text-align: left; }
+.link-label { font-size: 13.5px; color: var(--secondary); text-align: center; }
